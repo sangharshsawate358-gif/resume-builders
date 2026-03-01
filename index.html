@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Resume Builder</title>
+
+<style>
+*{box-sizing:border-box;font-family:Inter, sans-serif;}
+
+body{
+  margin:0;
+  background:linear-gradient(135deg,#0f172a,#1e293b);
+  color:#fff;
+}
+
+.container{
+  display:flex;
+  gap:20px;
+  padding:20px;
+}
+
+.left{
+  width:40%;
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:16px;
+  padding:20px;
+  height:95vh;
+  overflow:auto;
+}
+
+.right{
+  width:60%;
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:16px;
+  padding:20px;
+  height:95vh;
+  overflow:auto;
+}
+
+h1,h2{margin-top:0;}
+
+input,textarea{
+  width:100%;
+  padding:10px;
+  margin-top:6px;
+  margin-bottom:14px;
+  border-radius:8px;
+  border:1px solid #334155;
+  background:#0f172a;
+  color:#fff;
+}
+
+textarea{min-height:80px;}
+
+button{
+  padding:8px 14px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  margin-right:8px;
+  margin-bottom:10px;
+}
+
+.primary{
+  background:linear-gradient(90deg,#6366f1,#8b5cf6);
+  color:#fff;
+}
+
+.gray{
+  background:#334155;
+  color:#fff;
+}
+
+.preview{
+  background:#ffffff;
+  color:#000;
+  padding:30px;
+  border-radius:14px;
+  min-height:500px;
+}
+
+.preview.dark{
+  background:#111827;
+  color:#fff;
+}
+
+.preview img{
+  width:110px;
+  height:110px;
+  object-fit:cover;
+  border-radius:8px;
+  border:1px solid #ccc;
+}
+
+.section-title{
+  font-weight:600;
+  margin-top:20px;
+}
+
+.contact{
+  color:gray;
+  margin:5px 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- LEFT SIDE -->
+<div class="left">
+
+<h1>AI Resume Builder</h1>
+<p style="color:#94a3b8;">Enter info → live preview → download</p>
+
+<label>Full Name</label>
+<input id="name" placeholder="Enter your name">
+
+<label>Email</label>
+<input id="email" placeholder="Enter your email">
+
+<label>Mobile</label>
+<input id="phone" placeholder="Enter your mobile">
+
+<label>Professional Summary</label>
+<textarea id="summary"></textarea>
+
+<button class="primary" onclick="polishText()">Polish Text</button>
+<button class="gray" onclick="autoFill()">Auto-Fill</button>
+
+<label>Work Experience</label>
+<textarea id="experience"></textarea>
+
+<label>Education</label>
+<textarea id="education"></textarea>
+
+<label>Skills</label>
+<input id="skills" placeholder="JavaScript, HTML, CSS">
+
+<label>Profile Photo</label>
+<input type="file" id="photo">
+
+<button class="primary" onclick="downloadPDF()">Download PDF</button>
+<button class="gray" onclick="clearAll()">Clear</button>
+
+</div>
+
+<!-- RIGHT SIDE -->
+<div class="right">
+
+<h2>
+Live Preview
+<label style="float:right;">
+<input type="checkbox" onchange="toggleDark()"> Dark
+</label>
+</h2>
+
+<div id="preview" class="preview">
+
+<div style="display:flex; gap:20px;">
+  <img id="previewPhoto">
+  <div>
+    <h2 id="previewName">Your Name</h2>
+    <p id="previewContact" class="contact">
+      you@domain.com • +91 9xxxx
+    </p>
+    <p id="previewSummary">
+      Professional summary will appear here.
+    </p>
+  </div>
+</div>
+
+<div class="section-title">Experience</div>
+<p id="previewExp">No experience added</p>
+
+<div class="section-title">Education</div>
+<p id="previewEdu">No education added</p>
+
+<div class="section-title">Skills</div>
+<p id="previewSkills">No skills added</p>
+
+</div>
+</div>
+</div>
+
+<!-- Include html2pdf.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+
+/* Get Elements */
+const nameInput = document.getElementById("name");
+const emailInput = document.getElementById("email");
+const phoneInput = document.getElementById("phone");
+const summaryInput = document.getElementById("summary");
+const experienceInput = document.getElementById("experience");
+const educationInput = document.getElementById("education");
+const skillsInput = document.getElementById("skills");
+const photoInput = document.getElementById("photo");
+
+const previewName = document.getElementById("previewName");
+const previewContact = document.getElementById("previewContact");
+const previewSummary = document.getElementById("previewSummary");
+const previewExp = document.getElementById("previewExp");
+const previewEdu = document.getElementById("previewEdu");
+const previewSkills = document.getElementById("previewSkills");
+const previewPhoto = document.getElementById("previewPhoto");
+const preview = document.getElementById("preview");
+
+/* Update Preview */
+function updatePreview(){
+  previewName.innerText = nameInput.value.trim() !== "" ? nameInput.value : "Your Name";
+  previewContact.innerText = (emailInput.value || "you@domain.com") + " • " + (phoneInput.value || "+91 9xxxx");
+  previewSummary.innerText = summaryInput.value || "Professional summary will appear here.";
+  previewExp.innerText = experienceInput.value || "No experience added";
+  previewEdu.innerText = educationInput.value || "No education added";
+  previewSkills.innerText = skillsInput.value || "No skills added";
+}
+
+/* Event Listeners */
+[nameInput,emailInput,phoneInput,summaryInput,experienceInput,educationInput,skillsInput].forEach(el=>{
+  el.addEventListener("input", updatePreview);
+});
+
+/* Photo Upload */
+photoInput.addEventListener("change", function(){
+  const file = this.files[0];
+  if(file){
+    const reader = new FileReader();
+    reader.onload = function(e){ previewPhoto.src = e.target.result; };
+    reader.readAsDataURL(file);
+  }
+});
+
+/* Dark Mode */
+function toggleDark(){ preview.classList.toggle("dark"); }
+
+/* Download Only Right Side as PDF */
+function downloadPDF(){
+  const opt = {
+    margin: 0.3,
+    filename: 'My_Resume.pdf',
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2 },
+    jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+  };
+  html2pdf().set(opt).from(preview).save();
+}
+
+/* Clear */
+function clearAll(){
+  document.querySelectorAll("input, textarea").forEach(el => el.value = "");
+  previewPhoto.src="";
+  updatePreview();
+}
+
+/* Auto Fill */
+function autoFill(){
+  nameInput.value="John Doe";
+  emailInput.value="john@example.com";
+  phoneInput.value="+91 9876543210";
+  summaryInput.value="Passionate software engineer with 3+ years experience.";
+  experienceInput.value="Software Engineer | XYZ | 2021-2024";
+  educationInput.value="B.Tech Computer Science | ABC University";
+  skillsInput.value="JavaScript, React, Node.js";
+  updatePreview();
+}
+
+/* Polish */
+function polishText(){
+  if(summaryInput.value){
+    summaryInput.value += " Highly motivated and results-driven professional.";
+    updatePreview();
+  }
+}
+
+</script>
+
+</body>
+</html>
